@@ -1,0 +1,23 @@
+[Unit]
+Description=Sherwood VPS guard dog agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=sherwood
+Group=sherwood
+WorkingDirectory=/opt/sherwood
+EnvironmentFile=-/opt/sherwood/.env
+ExecStart=/usr/bin/node /opt/sherwood/dist/cli/index.js daemon --config /etc/sherwood/config.yaml
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/sherwood
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

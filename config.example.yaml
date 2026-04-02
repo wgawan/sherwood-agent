@@ -1,0 +1,88 @@
+server:
+  timezone: America/Chicago
+  stateDir: ./.tmp-state
+  logLevel: info
+  bindAddress: 127.0.0.1
+  port: 9472
+  maxQueueSize: 200
+
+llm:
+  endpoint: http://127.0.0.1:11434/api/generate
+  modelName: qwen3.5:0.8b
+  timeoutMs: 20000
+  maxPromptChars: 16000
+  maxResponseChars: 3000
+
+ntfy:
+  baseUrl: https://ntfy.sh
+  topic: sherwood-alerts
+  tokenEnvVar: NTFY_TOKEN
+  immediatePriority: high
+  digestPriority: default
+
+# Optional secondary email notifications via nodemailer/SMTP.
+# email:
+#   enabled: true
+#   transport: smtp
+#   host: smtp.example.com
+#   port: 587
+#   secure: false
+#   userEnvVar: SMTP_USER
+#   passwordEnvVar: SMTP_PASS
+#   from: sherwood@example.com
+#   to:
+#     - you@example.com
+#   sendForSeverities:
+#     - critical
+#     - high
+#   sendDigest: true
+#   onNtfyFailure: true
+
+# Optional local send-only MTA path:
+# email:
+#   enabled: true
+#   transport: sendmail
+#   sendmailPath: /usr/sbin/sendmail
+#   from: sherwood@example.com
+#   to:
+#     - you@example.com
+#   sendForSeverities:
+#     - critical
+#     - high
+#   sendDigest: true
+#   onNtfyFailure: true
+#   setupDomain: example.com
+#   setupHostname: mail.example.com
+
+triage:
+  digestEveryMinutes: 10
+  dedupeWindowSeconds: 900
+  incidentMergeWindowSeconds: 1800
+  redactPatterns:
+    - '(?i)authorization:\s*bearer\s+[A-Za-z0-9\-\._]+'
+    - '(?i)password=\S+'
+  digestLineCapPerSource: 30
+
+autoDiscover:
+  enabled: true
+  authLogs: true
+  systemLogs: true
+  webLogs: true
+  journalUnits: true
+  growthWatchers: true
+
+watchers: []
+
+actions:
+  - id: restart-tunnel
+    label: Restart tunnel
+    description: Restart the tunnel service through a fixed local script.
+    command: /opt/sherwood/scripts/restart-tunnel.sh
+    requiresApproval: true
+    risk: medium
+  - id: run-lynis
+    label: Run Lynis
+    description: Launch a deeper local audit scan.
+    command: /opt/sherwood/scripts/run-lynis.sh
+    requiresApproval: true
+    risk: medium

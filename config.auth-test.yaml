@@ -1,0 +1,48 @@
+server:
+  timezone: America/Chicago
+  stateDir: ./.tmp-state/auth-test
+  logLevel: info
+  bindAddress: 127.0.0.1
+  port: 9473
+  maxQueueSize: 100
+
+llm:
+  endpoint: http://127.0.0.1:11434/api/generate
+  modelName: qwen3.5:0.8b
+  timeoutMs: 120000
+  maxPromptChars: 6000
+  maxResponseChars: 1200
+
+ntfy:
+  baseUrl: https://ntfy.sh
+  topic: sherwood-test
+  tokenEnvVar: NTFY_TOKEN
+  immediatePriority: high
+  digestPriority: default
+
+triage:
+  digestEveryMinutes: 30
+  dedupeWindowSeconds: 60
+  incidentMergeWindowSeconds: 1800
+  redactPatterns:
+    - '(?i)authorization:\s*bearer\s+[A-Za-z0-9\-\._]+'
+    - '(?i)password=\S+'
+  digestLineCapPerSource: 20
+
+watchers:
+  - id: auth-log
+    type: file-tail
+    path: /var/log/auth.log
+    category: security
+    includePatterns:
+      - '(?i)failed password'
+      - '(?i)invalid user'
+    burstRules:
+      - pattern: '(?i)failed password'
+        threshold: 2
+        windowSeconds: 300
+    notifySeverityAtOrAbove: medium
+    pollIntervalMs: 500
+    startAtBeginning: false
+
+actions: []

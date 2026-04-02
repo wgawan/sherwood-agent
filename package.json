@@ -1,0 +1,31 @@
+{
+  "name": "sherwood-agent",
+  "version": "0.1.0",
+  "description": "Sherwood is a small VPS log watch and AI triage daemon.",
+  "type": "module",
+  "main": "dist/main.js",
+  "bin": {
+    "sherwood": "dist/cli/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "clean": "rm -rf dist .tmp-state",
+    "dev": "tsx src/cli/index.ts daemon --config config.example.yaml",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "test": "node --import tsx --test test/**/*.test.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "nodemailer": "^7.0.5",
+    "yaml": "^2.8.1",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@types/node": "^24.6.0",
+    "@types/nodemailer": "^7.0.1",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}
